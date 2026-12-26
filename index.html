@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f5f0" />
+    <meta name="description" content="A live weather briefing and seven-day local weather report." />
+    <title>Field Notes — Weather &amp; Climate Report</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="masthead">
+        <div class="masthead-top">
+          <a class="wordmark" href="#" aria-label="Field Notes weather home">
+            <span class="wordmark-mark" aria-hidden="true"></span>
+            <span>FIELD NOTES</span>
+          </a>
+          <p class="edition">LOCAL WEATHER / DAILY BRIEFING</p>
+        </div>
+        <div class="control-row">
+          <form id="search-form" class="search-form" role="search">
+            <label class="sr-only" for="city-input">Search city</label>
+            <input id="city-input" name="city" type="search" placeholder="Search a city or place" autocomplete="off" />
+            <button class="button button-search" type="submit" aria-label="Search">
+              <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="m13 13 4 4"></path></svg>
+              <span>Search</span>
+            </button>
+          </form>
+          <button type="button" class="button button-location" id="location-btn">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M16 8.5c0 4.5-6 9-6 9s-6-4.5-6-9a6 6 0 1 1 12 0Z"></path><circle cx="10" cy="8.5" r="2"></circle></svg>
+            <span>Use my location</span>
+          </button>
+          <div class="unit-switch" role="group" aria-label="Temperature units">
+            <button id="unit-c" type="button" class="unit-option is-active" aria-pressed="true">°C</button>
+            <button id="unit-f" type="button" class="unit-option" aria-pressed="false">°F</button>
+          </div>
+          <p class="updated-label">UPDATED <time id="last-updated">—</time></p>
+        </div>
+      </header>
+
+      <section class="recent-row" aria-label="Recent searches">
+        <span class="eyebrow">RECENT</span>
+        <div id="recent-searches" class="recent-links">
+          <span class="empty-note">Your recent places will appear here.</span>
+        </div>
+      </section>
+
+      <div id="error-banner" class="notice notice-error" role="alert" hidden>
+        <span id="error-message"></span>
+        <button id="error-close" type="button" aria-label="Dismiss message">×</button>
+      </div>
+      <div id="loading-status" class="loading-status" role="status" aria-live="polite" hidden>
+        <span class="loading-rule" aria-hidden="true"></span>
+        <span id="loading-message">Gathering observations…</span>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Weather report sections">
+        <button id="tab-live-button" class="tab-button is-active" type="button" role="tab" aria-selected="true" aria-controls="tab-live" data-tab="live">Live &amp; forecast</button>
+        <button id="tab-report-button" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="tab-report" data-tab="report">7-day analytics report</button>
+      </nav>
+
+      <main>
+        <section id="welcome-panel" class="welcome-panel" aria-live="polite">
+          <p class="eyebrow">A WEATHER BRIEFING, BUILT FROM OBSERVATIONS</p>
+          <h1>Look closer at the week<br />behind the forecast.</h1>
+          <p>Search a place or use your location to see current conditions, a five-day outlook, and seven days of local weather data.</p>
+        </section>
+
+        <div id="weather-content" hidden>
+          <section id="tab-live" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-live-button" tabindex="0">
+            <div class="live-grid">
+              <article class="current-reading">
+                <div class="current-heading">
+                  <div>
+                    <p class="eyebrow">CURRENT CONDITIONS</p>
+                    <h1 id="current-city">—</h1>
+                    <p id="current-local-time" class="local-time">—</p>
+                  </div>
+                  <p id="current-coordinates" class="coordinates data-text">—</p>
+                </div>
+                <div class="temperature-reading">
+                  <img id="current-icon" class="current-icon" src="" alt="" />
+                  <div>
+                    <p id="current-temp" class="current-temp data-text">—</p>
+                    <p id="current-condition" class="condition-copy">—</p>
+                    <p class="feels-copy">Feels like <span id="current-feels-like" class="data-text">—</span></p>
+                  </div>
+                </div>
+                <p class="observation-caption">OBSERVED <span id="observation-time" class="data-text">—</span></p>
+              </article>
+
+              <aside class="telemetry" aria-label="Atmospheric readings">
+                <div class="telemetry-heading">
+                  <p class="eyebrow">ATMOSPHERIC READINGS</p>
+                  <span class="station-mark" aria-hidden="true">01</span>
+                </div>
+                <dl class="telemetry-list">
+                  <div><dt>Relative humidity</dt><dd id="current-humidity" class="data-text">—</dd></div>
+                  <div><dt>Wind speed</dt><dd id="current-wind" class="data-text">—</dd></div>
+                  <div><dt>Pressure</dt><dd id="current-pressure" class="data-text">—</dd></div>
+                  <div><dt>Visibility</dt><dd id="current-visibility" class="data-text">—</dd></div>
+                  <div><dt>Sunrise / sunset</dt><dd id="current-sun" class="data-text">—</dd></div>
+                </dl>
+                <p class="telemetry-footnote">Source: OpenWeatherMap · Local station time</p>
+              </aside>
+            </div>
+
+            <section class="forecast-section" aria-labelledby="forecast-title">
+              <div class="section-heading">
+                <div><p class="eyebrow">LOOKING AHEAD</p><h2 id="forecast-title">Five-day forecast</h2></div>
+                <p class="section-note">Daily range · local dates</p>
+              </div>
+              <div id="forecast-grid" class="forecast-grid"></div>
+            </section>
+          </section>
+
+          <section id="tab-report" class="tab-panel" role="tabpanel" aria-labelledby="tab-report-button" tabindex="0" hidden>
+            <div class="report-heading">
+              <div><p class="eyebrow">RECENT DAYS / OBSERVED DATA</p><h1>Seven-day weather report</h1></div>
+              <p id="report-location" class="report-location data-text">—</p>
+            </div>
+            <section class="kpi-strip" aria-label="Seven-day summary">
+              <article class="kpi"><p class="eyebrow">MEAN TEMPERATURE</p><strong id="kpi-avg-temp" class="data-text">—</strong><span>Daily average</span></article>
+              <article class="kpi"><p class="eyebrow">HIGHEST</p><strong id="kpi-high-temp" class="data-text">—</strong><span id="kpi-high-date" class="data-text">—</span></article>
+              <article class="kpi"><p class="eyebrow">LOWEST</p><strong id="kpi-low-temp" class="data-text">—</strong><span id="kpi-low-date" class="data-text">—</span></article>
+              <article class="kpi"><p class="eyebrow">PRECIPITATION</p><strong id="kpi-total-rain" class="data-text">—</strong><span>Seven-day total</span></article>
+              <article class="kpi"><p class="eyebrow">HUMIDITY / PEAK WIND</p><strong id="kpi-humidity-wind" class="data-text">—</strong><span>Mean humidity · daily max wind</span></article>
+            </section>
+            <div class="charts-grid">
+              <article class="chart-panel chart-temperature"><div class="chart-heading"><h2>Temperature range</h2><p>Daily high, low and mean</p></div><div class="chart-container"><canvas id="temp-chart" role="img" aria-label="Line chart of daily high, low, and average temperatures"></canvas></div></article>
+              <article class="chart-panel"><div class="chart-heading"><h2>Rain &amp; humidity</h2><p>Daily total · mean relative humidity</p></div><div class="chart-container"><canvas id="humidity-precip-chart" role="img" aria-label="Chart of daily precipitation and average humidity"></canvas></div></article>
+              <article class="chart-panel"><div class="chart-heading"><h2>Wind speed</h2><p>Daily maximum · kilometres per hour</p></div><div class="chart-container"><canvas id="wind-chart" role="img" aria-label="Bar chart of daily maximum wind speed"></canvas></div></article>
+            </div>
+            <section class="insights-section" aria-labelledby="insights-title">
+              <div class="section-heading"><div><p class="eyebrow">READING THE WEEK</p><h2 id="insights-title">Weather notes</h2></div><p class="section-note">Generated from the observed daily record</p></div>
+              <ul id="insights-list" class="insights-list"></ul>
+            </section>
+            <section class="table-section" aria-labelledby="table-title">
+              <div class="table-heading"><div><p class="eyebrow">DAILY OBSERVATIONS</p><h2 id="table-title">Data table</h2></div><button id="download-csv-btn" type="button" class="button button-export"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 14v3h14v-3"></path></svg>Download CSV report</button></div>
+              <div class="table-scroll" tabindex="0" aria-label="Scrollable seven-day weather data table">
+                <table class="report-table">
+                  <thead><tr><th scope="col">Date</th><th scope="col">Max temp</th><th scope="col">Min temp</th><th scope="col">Mean temp</th><th scope="col">Precipitation</th><th scope="col">Mean humidity</th><th scope="col">Max wind</th></tr></thead>
+                  <tbody id="report-table-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+        </div>
+      </main>
+      <footer class="page-footer"><span>FIELD NOTES / WEATHER DESK</span><span>OPEN-METEO · OPENWEATHER</span></footer>
+    </div>
+  </body>
+</html>
